@@ -19,11 +19,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Zip varsa cikar
+      - name: Zip varsa cikar ve AndroidX aktif et
         run: |
           if [ -f "proje.zip" ]; then
             unzip -o proje.zip
           fi
+          echo "" >> gradle.properties
+          echo "android.useAndroidX=true" >> gradle.properties
 
       - name: Gradle kur
         uses: gradle/actions/setup-gradle@v4
