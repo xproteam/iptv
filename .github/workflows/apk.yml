@@ -1,1 +1,38 @@
+name: Build APK
 
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Zip varsa cikar
+        run: |
+          if [ -f "proje.zip" ]; then
+            unzip -o proje.zip
+          fi
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Debug APK derle
+        run: gradle assembleDebug
+
+      - name: APK dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: iptv-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
