@@ -19,22 +19,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Zip varsa cikar ve AndroidX aktif et
+      - name: Zip cikar ve proje klasorunu bul
         run: |
           if [ -f "proje.zip" ]; then
             unzip -o proje.zip
           fi
-          echo "" >> gradle.properties
-          echo "android.useAndroidX=true" >> gradle.properties
+          BUILD_DIR=$(find . -maxdepth 3 -name "settings.gradle" -printf '%h\n' | head -n 1)
+          if [ -z "$BUILD_DIR" ]; then
+            echo "HATA: settings.gradle bulunamadi!"
+            ls -la
+            exit 1
+          fi
+          echo "BUILD_DIR=$BUILD_DIR" >> $GITHUB_ENV
+          echo "" >> "$BUILD_DIR/gradle.properties"
+          echo "android.useAndroidX=true" >> "$BUILD_DIR/gradle.properties"
 
       - name: Gradle kur
         uses: gradle/actions/setup-gradle@v4
 
       - name: Debug APK derle
-        run: gradle assembleDebug
+        run: gradle -p "$BUILD_DIR" assembleDebug
 
       - name: APK dosyasini yukle
         uses: actions/upload-artifact@v4
         with:
           name: iptv-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.BUILD_DIR }}/app/build/outputs/apk/debug/app-debug.apk
